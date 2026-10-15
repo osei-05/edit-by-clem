@@ -5,13 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { InstagramIcon } from "@/components/Icons";
+import AlbumOrbit from "@/components/AlbumOrbit";
 
-const featured = [
-  { src: "/images/graduation/grad-1.jpg", label: "Graduation", category: "graduation" },
-  { src: "/images/artists/artist-1.jpg", label: "Artists", category: "artists" },
-  { src: "/images/fashion/fashion-1.jpg", label: "Fashion", category: "fashion" },
-  { src: "/images/graduation/grad-2.jpg", label: "Graduation", category: "graduation" },
-];
 
 export default function HomePage() {
   const revealRefs = useRef<HTMLElement[]>([]);
@@ -77,7 +72,7 @@ export default function HomePage() {
             className="mt-6 text-[#a1a1aa] text-lg sm:text-xl max-w-lg mx-auto leading-relaxed animate-slide-up"
             style={{ animationDelay: "0.2s" }}
           >
-            Capturing graduation milestones, weddings, artists, and fashion — one frame at a time.
+            Capturing graduation milestones, weddings, events, and fashion — one frame at a time.
           </p>
           <div
             className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-up"
@@ -121,33 +116,12 @@ export default function HomePage() {
           </h2>
         </section>
 
-        {/* ── FEATURED GRID ── */}
-        <section className="px-6 max-w-7xl mx-auto pb-24">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {featured.map((item, i) => (
-              <Link
-                key={i}
-                href={`/portfolio?category=${item.category}`}
-                ref={addRef as React.Ref<HTMLAnchorElement>}
-                className={`reveal group relative overflow-hidden cursor-pointer ${
-                  i === 0 ? "sm:col-span-2 sm:row-span-2 aspect-[3/4] sm:aspect-auto sm:h-[520px]" : "aspect-[3/4]"
-                }`}
-                style={{ transitionDelay: `${i * 80}ms` }}
-              >
-                <Image
-                  src={item.src}
-                  alt={item.label}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
-                <div className="absolute bottom-0 left-0 right-0 p-5 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400">
-                  <p className="text-[10px] tracking-[0.3em] uppercase text-[#C9A84C] mb-1">Album</p>
-                  <p className="font-['Archivo',sans-serif] font-bold text-xl text-white tracking-wide">{item.label}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
+        {/* ── ALBUM ORBIT ── */}
+        <section className="px-6 max-w-7xl mx-auto pb-24 overflow-hidden">
+          <p className="text-center text-sm text-[#52525b] mb-12 sm:mb-16">
+            Hover or tap a bubble to explore an album.
+          </p>
+          <AlbumOrbit />
           <div className="text-center mt-10">
             <Link
               href="/portfolio"
@@ -169,7 +143,7 @@ export default function HomePage() {
               {[
                 { label: "Graduation", desc: "Cap & gown portraits that celebrate your milestone", category: "graduation" },
                 { label: "Wedding", desc: "Timeless moments from your most important day", category: "wedding" },
-                { label: "Artists", desc: "Performers, musicians, and creatives on stage", category: "artists" },
+                { label: "Events", desc: "Birthdays, celebrations, and live performances", category: "events" },
                 { label: "Fashion", desc: "Editorial and lifestyle portraits with intention", category: "fashion" },
               ].map(({ label, desc, category }) => (
                 <Link
@@ -217,7 +191,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-1 h-1 rounded-full bg-[#C9A84C]" />
-                  <span className="text-sm text-[#52525b]">Graduation · Wedding · Artists · Fashion</span>
+                  <span className="text-sm text-[#52525b]">Graduation · Wedding · Events · Fashion</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-1 h-1 rounded-full bg-[#C9A84C]" />

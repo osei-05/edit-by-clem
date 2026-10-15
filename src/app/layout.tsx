@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Edit_ByClem — Photography by Clement Akuamoh-Boateng",
-  description: "Professional photography — Graduation, Wedding, Artists & Fashion. Based in New Jersey.",
+  description: "Professional photography — Graduation, Wedding, Events & Fashion. Based in New Jersey.",
   openGraph: {
     title: "Edit_ByClem",
     description: "Professional photography by Clement Akuamoh-Boateng",

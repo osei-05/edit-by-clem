@@ -6,13 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { Play, X, ExternalLink } from "lucide-react";
 import Lightbox from "@/components/Lightbox";
 
-type Category = "all" | "graduation" | "wedding" | "artists" | "fashion" | "events";
+type Category = "all" | "graduation" | "wedding" | "fashion" | "events";
 
 const photos: { src: string; alt: string; category: Exclude<Category, "all"> }[] = [
   { src: "/images/graduation/grad-1.jpg", alt: "Graduation portrait 2025", category: "graduation" },
   { src: "/images/graduation/grad-2.jpg", alt: "Graduation Class of 2025", category: "graduation" },
   { src: "/images/graduation/grad-3.jpg", alt: "Graduation celebration", category: "graduation" },
-  { src: "/images/artists/artist-1.jpg", alt: "Artist performing on stage", category: "artists" },
+  { src: "/images/artists/artist-1.jpg", alt: "Live performance on stage", category: "events" },
   { src: "/images/fashion/fashion-1.jpg", alt: "Fashion editorial portrait", category: "fashion" },
   { src: "/images/fashion/fashion-2.jpg", alt: "Runway — crochet and pink", category: "fashion" },
   { src: "/images/fashion/fashion-3.jpg", alt: "Runway — brown crochet shirt", category: "fashion" },
@@ -23,6 +23,40 @@ const photos: { src: string; alt: string; category: Exclude<Category, "all"> }[]
   { src: "/images/fashion/fashion-8.jpg", alt: "Cultural event — red and black", category: "events" },
   { src: "/images/fashion/fashion-9.jpg", alt: "Cultural event — group portrait", category: "events" },
   { src: "/images/fashion/fashion-10.jpg", alt: "Cultural event — couple portrait", category: "events" },
+  { src: "/images/events/kelci-group.jpg", alt: "Kelci birthday — group portrait", category: "events" },
+  { src: "/images/events/kelci-cake.jpg", alt: "Kelci birthday — cake moment", category: "events" },
+  { src: "/images/events/kelci-duo.jpg", alt: "Kelci birthday — duo portrait", category: "events" },
+  { src: "/images/events/kelci-guest.jpg", alt: "Kelci birthday — guest portrait", category: "events" },
+  { src: "/images/events/nana-games.jpg", alt: "Nana birthday — backyard games", category: "events" },
+  { src: "/images/events/nana-duo.jpg", alt: "Nana birthday — night portrait", category: "events" },
+  { src: "/images/events/nana-dance.jpg", alt: "Nana birthday — dance floor", category: "events" },
+  { src: "/images/events/fashion-show-blue.jpg", alt: "Fashion show — crochet pair", category: "events" },
+  { src: "/images/events/fashion-show-runway.jpg", alt: "Fashion show — lace gown on the runway", category: "events" },
+];
+
+// Full galleries hosted on Pixieset
+const albums: { title: string; href: string; cover: string; position: string; category: Exclude<Category, "all"> }[] = [
+  {
+    title: "Nana Birthday",
+    href: "https://clemedits.pixieset.com/nanabirthday/",
+    cover: "/images/events/nana-birthday.jpg",
+    position: "50% 15%",
+    category: "events",
+  },
+  {
+    title: "Kelci Birthday",
+    href: "https://clemedits.pixieset.com/kelicbirthday/",
+    cover: "/images/events/kelci-birthday.jpg",
+    position: "50% 25%",
+    category: "events",
+  },
+  {
+    title: "Clem Design",
+    href: "https://clemedits.pixieset.com/clemdesign/",
+    cover: "/images/fashion/clem-design.jpg",
+    position: "50% 22%",
+    category: "fashion",
+  },
 ];
 
 const videos: { src: string; poster?: string; label: string }[] = [
@@ -35,14 +69,19 @@ const categories: { id: Category; label: string }[] = [
   { id: "all", label: "All Work" },
   { id: "graduation", label: "Graduation" },
   { id: "wedding", label: "Wedding" },
-  { id: "artists", label: "Artists" },
   { id: "fashion", label: "Fashion" },
   { id: "events", label: "Events" },
 ];
 
+// Old links used ?category=artists — that work now lives under Events
+const parseCategory = (raw: string | null): Category => {
+  if (raw === "artists") return "events";
+  return categories.some((c) => c.id === raw) ? (raw as Category) : "all";
+};
+
 function PortfolioContent() {
   const searchParams = useSearchParams();
-  const initialCat = (searchParams.get("category") as Category) || "all";
+  const initialCat = parseCategory(searchParams.get("category"));
 
   const [active, setActive] = useState<Category>(initialCat);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -51,8 +90,7 @@ function PortfolioContent() {
   const revealRefs = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
-    const cat = (searchParams.get("category") as Category) || "all";
-    setActive(cat);
+    setActive(parseCategory(searchParams.get("category")));
   }, [searchParams]);
 
   useEffect(() => {
@@ -75,6 +113,7 @@ function PortfolioContent() {
     : photos.filter((p) => p.category === active);
 
   const showVideos = active === "all" || active === "wedding";
+  const visibleAlbums = active === "all" ? albums : albums.filter((a) => a.category === active);
 
   const openLightbox = (idx: number) => {
     setLightboxIndex(idx);
@@ -90,46 +129,9 @@ function PortfolioContent() {
           Portfolio
         </h1>
         <p className="text-[#a1a1aa] max-w-md mx-auto text-sm leading-relaxed">
-          Graduating moments, wedding memories, artist sessions, and editorial fashion — every album has a story.
+          Graduating moments, wedding memories, live events, and editorial fashion — every album has a story.
         </p>
       </section>
-
-      {/* Nana Birthday album card */}
-      <div className="max-w-7xl mx-auto px-6 mb-4">
-        <a
-          href="https://clemedits.pixieset.com/nanabirthday/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative block overflow-hidden cursor-pointer"
-        >
-          {/* Photo */}
-          <div className="relative w-full h-64 sm:h-80 overflow-hidden">
-            <Image
-              src="/images/events/nana-birthday.jpg"
-              alt="Nana Birthday — Full Album on Pixieset"
-              fill
-              className="object-cover group-hover:scale-[1.03] transition-transform duration-700"
-              style={{ objectPosition: "50% 15%" }}
-            />
-            {/* Dark overlay */}
-            <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors duration-300" />
-          </div>
-
-          {/* Text overlay */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-6">
-            <p className="text-xs tracking-[0.35em] uppercase text-[#C9A84C]">Full Gallery Available</p>
-            <p className="font-['Archivo',sans-serif] font-black text-3xl sm:text-4xl uppercase text-[#fafafa] leading-tight">
-              Nana Birthday
-            </p>
-            <div className="flex items-center gap-2 mt-2 border border-[#C9A84C] px-5 py-2.5 group-hover:bg-[#C9A84C] transition-colors duration-300">
-              <ExternalLink size={14} className="text-[#C9A84C] group-hover:text-[#0a0a0a] transition-colors duration-300" />
-              <span className="text-xs tracking-widest uppercase text-[#C9A84C] group-hover:text-[#0a0a0a] transition-colors duration-300 font-semibold">
-                View Full Album on Pixieset
-              </span>
-            </div>
-          </div>
-        </a>
-      </div>
 
       {/* Category filter */}
       <nav className="sticky top-16 z-30 bg-[#0a0a0a]/95 backdrop-blur border-b border-[#27272a] px-6 py-4">
@@ -152,6 +154,54 @@ function PortfolioContent() {
       </nav>
 
       <section className="max-w-7xl mx-auto px-6 py-12">
+
+        {/* Full albums on Pixieset */}
+        {visibleAlbums.length > 0 && (
+          <div className="mb-14">
+            <p className="text-xs tracking-[0.35em] uppercase text-[#C9A84C] mb-2">Full Galleries</p>
+            <h2 className="font-['Archivo',sans-serif] font-bold text-2xl text-[#fafafa] mb-8">Albums</h2>
+            <div
+              className={`grid grid-cols-1 gap-4 ${
+                visibleAlbums.length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3" : visibleAlbums.length === 2 ? "sm:grid-cols-2" : ""
+              }`}
+            >
+              {visibleAlbums.map((album) => (
+                <a
+                  key={album.href}
+                  href={album.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative block overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
+                >
+                  <div className={`relative w-full overflow-hidden ${visibleAlbums.length === 1 ? "h-64 sm:h-96" : "h-72 sm:h-80"}`}>
+                    <Image
+                      src={album.cover}
+                      alt={`${album.title} — Full Album on Pixieset`}
+                      fill
+                      sizes={visibleAlbums.length === 1 ? "100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                      className="object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                      style={{ objectPosition: album.position }}
+                    />
+                    <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors duration-300" />
+                  </div>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-6">
+                    <p className="text-xs tracking-[0.35em] uppercase text-[#C9A84C]">Full Gallery Available</p>
+                    <p className="font-['Archivo',sans-serif] font-black text-3xl sm:text-4xl uppercase text-[#fafafa] leading-tight">
+                      {album.title}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2 border border-[#C9A84C] px-5 py-2.5 group-hover:bg-[#C9A84C] transition-colors duration-300">
+                      <ExternalLink size={14} className="text-[#C9A84C] group-hover:text-[#0a0a0a] transition-colors duration-300" />
+                      <span className="text-xs tracking-widest uppercase text-[#C9A84C] group-hover:text-[#0a0a0a] transition-colors duration-300 font-semibold">
+                        View Full Album on Pixieset
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+            {active === "all" && <div className="mt-12 border-t border-[#1a1a1a]" />}
+          </div>
+        )}
 
         {/* Wedding videos */}
         {showVideos && (

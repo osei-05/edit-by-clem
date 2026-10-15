@@ -100,8 +100,8 @@ export default function AboutPage() {
                 desc: "From the first look to the last dance, I document weddings as they actually feel — with real emotion, stunning video, and photos that last generations.",
               },
               {
-                num: "03", title: "Artists",
-                desc: "Performers, musicians, comedians, and creatives on stage or in studio. Capturing the energy and passion that makes an artist unforgettable.",
+                num: "03", title: "Events",
+                desc: "Birthdays, cultural celebrations, and live performances. Capturing the energy of the room and the people who make the night unforgettable.",
               },
               {
                 num: "04", title: "Fashion",
