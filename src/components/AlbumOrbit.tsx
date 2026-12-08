@@ -152,9 +152,6 @@ export default function AlbumOrbit() {
                       <ArrowUpRight size={13} />
                     </span>
                   )}
-                  <span className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2 py-0.5 text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#0a0a0a] shadow-sm">
-                    {b.label}
-                  </span>
                 </BubbleLink>
               </div>
             </div>
