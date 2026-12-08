@@ -53,7 +53,6 @@ export default function AlbumOrbit() {
   const [paused, setPaused] = useState(false);
   const [clickingIndex, setClickingIndex] = useState(-1);
   const active = bubbles[activeIndex];
-  const orbitTiltRef = useRef<HTMLDivElement>(null);
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleBubbleMouseDown = (index: number) => {
@@ -62,30 +61,8 @@ export default function AlbumOrbit() {
     clickTimer.current = setTimeout(() => setClickingIndex(-1), 900);
   };
 
-  const handleOrbitMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = orbitTiltRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.transition = "transform 0.12s linear";
-    el.style.transform = `rotateX(${22 + y * -10}deg) rotateY(${x * 10}deg)`;
-  };
-  const handleOrbitLeave = () => {
-    const el = orbitTiltRef.current;
-    if (!el) return;
-    el.style.transition = "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)";
-    el.style.transform = "rotateX(22deg)";
-  };
-
   return (
     <div className="flex flex-col items-center">
-      <div
-        className="orbit-perspective"
-        onMouseMove={handleOrbitMove}
-        onMouseLeave={handleOrbitLeave}
-      >
-      <div ref={orbitTiltRef} className="orbit-tilt">
       <div className="orbit" data-paused={paused}>
         {/* Guide rings */}
         <div className="orbit-ring orbit-ring--outer" aria-hidden />
@@ -161,8 +138,6 @@ export default function AlbumOrbit() {
           ))}
         </div>
       </div>
-      </div>{/* orbit-tilt */}
-      </div>{/* orbit-perspective */}
 
       <button
         type="button"
