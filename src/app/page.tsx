@@ -153,12 +153,14 @@ export default function HomePage() {
         </section>
 
         {/* ── ALBUM ORBIT ── */}
-        <section className="px-6 max-w-7xl mx-auto pb-24 overflow-hidden">
-          <p className="text-center text-sm text-[#52525b] mb-12 sm:mb-16">
+        <section className="pb-24 overflow-hidden">
+          <p className="text-center text-sm text-[#52525b] mb-12 sm:mb-16 px-6">
             Click a bubble to explore an album.
           </p>
-          <AlbumOrbit />
-          <div className="text-center mt-10">
+          <div className="flex justify-center w-full">
+            <AlbumOrbit />
+          </div>
+          <div className="text-center mt-10 px-6">
             <Link
               href="/portfolio"
               className="inline-flex items-center gap-2 text-sm tracking-widest uppercase text-[#C9A84C] hover:gap-4 transition-all duration-300 cursor-pointer"
