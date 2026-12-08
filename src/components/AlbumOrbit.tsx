@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
 
 type Bubble = {
@@ -28,13 +28,15 @@ function BubbleLink({
   className,
   children,
   onActivate,
+  onMouseDown,
 }: {
   bubble: Bubble;
   className: string;
   children: React.ReactNode;
   onActivate?: () => void;
+  onMouseDown?: () => void;
 }) {
-  const shared = { className, onMouseEnter: onActivate, onFocus: onActivate };
+  const shared = { className, onMouseEnter: onActivate, onFocus: onActivate, onMouseDown };
   return bubble.external ? (
     <a href={bubble.href} target="_blank" rel="noopener noreferrer" aria-label={`${bubble.label} — full album on Pixieset (opens in new tab)`} {...shared}>
       {children}
@@ -49,10 +51,41 @@ function BubbleLink({
 export default function AlbumOrbit() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [clickingIndex, setClickingIndex] = useState(-1);
   const active = bubbles[activeIndex];
+  const orbitTiltRef = useRef<HTMLDivElement>(null);
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleBubbleMouseDown = (index: number) => {
+    if (clickTimer.current) clearTimeout(clickTimer.current);
+    setClickingIndex(index);
+    clickTimer.current = setTimeout(() => setClickingIndex(-1), 900);
+  };
+
+  const handleOrbitMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = orbitTiltRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transition = "transform 0.12s linear";
+    el.style.transform = `rotateX(${22 + y * -10}deg) rotateY(${x * 10}deg)`;
+  };
+  const handleOrbitLeave = () => {
+    const el = orbitTiltRef.current;
+    if (!el) return;
+    el.style.transition = "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)";
+    el.style.transform = "rotateX(22deg)";
+  };
 
   return (
     <div className="flex flex-col items-center">
+      <div
+        className="orbit-perspective"
+        onMouseMove={handleOrbitMove}
+        onMouseLeave={handleOrbitLeave}
+      >
+      <div ref={orbitTiltRef} className="orbit-tilt">
       <div className="orbit" data-paused={paused}>
         {/* Guide rings */}
         <div className="orbit-ring orbit-ring--outer" aria-hidden />
@@ -98,9 +131,13 @@ export default function AlbumOrbit() {
                   onActivate={() => setActiveIndex(i)}
                   className={`orbit-bubble group block relative w-full h-full rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A84C] ${
                     i === activeIndex ? "is-active" : ""
-                  }`}
+                  } ${i === clickingIndex ? "is-clicking" : ""}`}
+                  onMouseDown={() => handleBubbleMouseDown(i)}
                 >
-                  <span className="absolute inset-0 rounded-full overflow-hidden ring-2 ring-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]">
+                  <span className="ripple-ring" aria-hidden />
+                  <span className="ripple-ring" aria-hidden />
+                  <span className="ripple-ring" aria-hidden />
+                  <span className="orbit-bubble-img absolute inset-0 rounded-full overflow-hidden ring-2 ring-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]">
                     <Image
                       src={b.src}
                       alt=""
@@ -124,6 +161,8 @@ export default function AlbumOrbit() {
           ))}
         </div>
       </div>
+      </div>{/* orbit-tilt */}
+      </div>{/* orbit-perspective */}
 
       <button
         type="button"

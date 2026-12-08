@@ -7,10 +7,28 @@ import { ArrowRight } from "lucide-react";
 import { InstagramIcon } from "@/components/Icons";
 import AlbumOrbit from "@/components/AlbumOrbit";
 
+function handleTiltMove(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width - 0.5;
+  const y = (e.clientY - rect.top) / rect.height - 0.5;
+  el.style.transition = "transform 0.08s linear, box-shadow 0.3s ease";
+  el.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(12px)`;
+  el.style.boxShadow = `${x * -20}px ${y * -20}px 40px rgba(201,168,76,0.12)`;
+}
+function handleTiltLeave(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  el.style.transition = "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease";
+  el.style.transform = "";
+  el.style.boxShadow = "";
+}
 
 export default function HomePage() {
   const revealRefs = useRef<HTMLElement[]>([]);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroBgRef = useRef<HTMLDivElement>(null);
+  const heroContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -36,6 +54,24 @@ export default function HomePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const handleMove = (e: MouseEvent) => {
+      const rect = hero.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      if (heroBgRef.current) {
+        heroBgRef.current.style.transform = `translate(${x * -28}px, ${y * -18}px) scale(1.08)`;
+      }
+      if (heroContentRef.current) {
+        heroContentRef.current.style.transform = `translate(${x * 12}px, ${y * 8}px)`;
+      }
+    };
+    hero.addEventListener("mousemove", handleMove, { passive: true });
+    return () => hero.removeEventListener("mousemove", handleMove);
+  }, []);
+
   const addRef = (el: HTMLElement | null) => {
     if (el && !revealRefs.current.includes(el)) revealRefs.current.push(el);
   };
@@ -43,9 +79,9 @@ export default function HomePage() {
   return (
     <>
       {/* ── HERO ── */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background image */}
-        <div className="absolute inset-0">
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Background image — parallax layer */}
+        <div ref={heroBgRef} className="hero-bg-layer absolute inset-0 scale-105">
           <Image
             src="/images/owner/clement.jpg"
             alt="Clement — Edit_ByClem"
@@ -57,8 +93,8 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/60 via-[#0a0a0a]/30 to-[#0a0a0a]" />
         </div>
 
-        {/* Hero content */}
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
+        {/* Hero content — counter-parallax layer */}
+        <div ref={heroContentRef} className="hero-content-layer relative z-10 text-center px-6 max-w-4xl mx-auto">
           <p className="text-xs tracking-[0.35em] uppercase text-[#C9A84C] mb-6 animate-fade-in">
             Photography by Clement Akuamoh-Boateng
           </p>
@@ -119,7 +155,7 @@ export default function HomePage() {
         {/* ── ALBUM ORBIT ── */}
         <section className="px-6 max-w-7xl mx-auto pb-24 overflow-hidden">
           <p className="text-center text-sm text-[#52525b] mb-12 sm:mb-16">
-            Hover or tap a bubble to explore an album.
+            Click a bubble to explore an album.
           </p>
           <AlbumOrbit />
           <div className="text-center mt-10">
@@ -149,7 +185,9 @@ export default function HomePage() {
                 <Link
                   key={label}
                   href={`/portfolio?category=${category}`}
-                  className="group bg-[#f4f4f5] p-8 hover:bg-white transition-colors duration-300 cursor-pointer"
+                  className="group bg-[#f4f4f5] p-8 hover:bg-white transition-colors duration-300 cursor-pointer tilt-card"
+                  onMouseMove={handleTiltMove}
+                  onMouseLeave={handleTiltLeave}
                 >
                   <div className="w-8 h-px bg-[#C9A84C] mb-5 group-hover:w-14 transition-all duration-300" />
                   <p className="font-['Archivo',sans-serif] font-bold text-lg text-[#0a0a0a] mb-2">{label}</p>
@@ -166,7 +204,22 @@ export default function HomePage() {
         {/* ── OWNER SPOTLIGHT ── */}
         <section ref={addRef} className="reveal py-24 px-6 bg-white">
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div className="relative aspect-[3/4] max-w-sm mx-auto md:mx-0">
+            <div
+              className="relative aspect-[3/4] max-w-sm mx-auto md:mx-0 tilt-card cursor-default"
+              onMouseMove={(e) => {
+                const el = e.currentTarget;
+                const rect = el.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                el.style.transition = "transform 0.08s linear";
+                el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateZ(8px)`;
+              }}
+              onMouseLeave={(e) => {
+                const el = e.currentTarget;
+                el.style.transition = "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)";
+                el.style.transform = "";
+              }}
+            >
               <Image
                 src="/images/owner/clement.jpg"
                 alt="Clement Akuamoh-Boateng — Edit_ByClem"

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { Play, X, ExternalLink } from "lucide-react";
 import Lightbox from "@/components/Lightbox";
@@ -106,6 +106,23 @@ function PortfolioContent() {
     if (el && !revealRefs.current.includes(el)) revealRefs.current.push(el);
   };
 
+  const handleTiltMove = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transition = "transform 0.08s linear, box-shadow 0.3s ease";
+    el.style.transform = `perspective(700px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+    el.style.boxShadow = `${x * -20}px ${y * -20}px 40px rgba(201,168,76,0.15)`;
+  }, []);
+
+  const handleTiltLeave = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    el.style.transition = "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease";
+    el.style.transform = "";
+    el.style.boxShadow = "";
+  }, []);
+
   const filtered = active === "wedding"
     ? []
     : active === "all"
@@ -172,6 +189,8 @@ function PortfolioContent() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group relative block overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
+                  onMouseMove={handleTiltMove}
+                  onMouseLeave={handleTiltLeave}
                 >
                   <div className={`relative w-full overflow-hidden ${visibleAlbums.length === 1 ? "h-64 sm:h-96" : "h-72 sm:h-80"}`}>
                     <Image

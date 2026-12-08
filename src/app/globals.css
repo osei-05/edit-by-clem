@@ -36,13 +36,29 @@ body {
 @media (min-width: 1024px) { .masonry-grid { columns: 3; } }
 .masonry-item { break-inside: avoid; margin-bottom: 10px; }
 
-/* Reveal animation */
+/* Reveal animation — 3D entrance */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: perspective(1000px) translateY(32px) rotateX(5deg);
+  transform-origin: center top;
+  transition: opacity 0.8s ease, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal.visible { opacity: 1; transform: perspective(1000px) translateY(0) rotateX(0deg); }
+
+/* 3D card tilt */
+.tilt-card {
+  will-change: transform;
+}
+
+/* Hero parallax layers */
+.hero-bg-layer {
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+}
+.hero-content-layer {
+  transition: transform 0.1s ease-out;
+  will-change: transform;
+}
 
 /* Nav underline */
 .nav-link { position: relative; }
@@ -57,7 +73,47 @@ body {
 .nav-link:hover::after,
 .nav-link.active::after { width: 100%; }
 
+/* ── Water ripple rings on orbit bubbles ── */
+.ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 168, 76, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1);
+}
+.orbit-bubble.is-clicking .ripple-ring:nth-child(1) {
+  animation: water-ripple 0.65s cubic-bezier(0, 0.4, 0.8, 1) 0s forwards;
+}
+.orbit-bubble.is-clicking .ripple-ring:nth-child(2) {
+  animation: water-ripple 0.65s cubic-bezier(0, 0.4, 0.8, 1) 0.15s forwards;
+}
+.orbit-bubble.is-clicking .ripple-ring:nth-child(3) {
+  animation: water-ripple 0.65s cubic-bezier(0, 0.4, 0.8, 1) 0.3s forwards;
+}
+@keyframes water-ripple {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  70%  { opacity: 0.35; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
 /* ── Album orbit (home page) ── */
+.orbit-perspective {
+  perspective: 900px;
+  perspective-origin: 50% 38%;
+}
+.orbit-tilt {
+  transform: rotateX(22deg);
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+/* Keep centre image facing the viewer */
+.orbit-tilt .orbit-center {
+  transform: translate(-50%, -50%) rotateX(-22deg);
+}
+
 .orbit {
   --r: 128px;      /* orbit radius */
   --size: 72px;    /* bubble diameter */
@@ -118,7 +174,7 @@ body {
 .orbit-bubble:focus-visible,
 .orbit-bubble.is-active { transform: scale(1.12); }
 .orbit-bubble:active { transform: scale(0.96); }
-.orbit-bubble.is-active > span:first-child { box-shadow: 0 0 0 3px #C9A84C, 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
+.orbit-bubble.is-active .orbit-bubble-img { box-shadow: 0 0 0 3px #C9A84C, 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
 
 /* Pause on hover / keyboard focus / toggle so bubbles are easy to click */
 .orbit:hover .orbit-track,
@@ -130,8 +186,46 @@ body {
 
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 
+/* ── Page transition ripple ── */
+.page-ripple {
+  position: fixed;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  z-index: 9999;
+}
+.page-ripple--covering {
+  animation: ripple-cover 0.46s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+.page-ripple--revealing {
+  transform: translate(-50%, -50%) scale(300);
+  animation: ripple-reveal 0.54s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes ripple-cover {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  to   { transform: translate(-50%, -50%) scale(300); opacity: 1; }
+}
+@keyframes ripple-reveal {
+  from { transform: translate(-50%, -50%) scale(300); opacity: 1; }
+  to   { transform: translate(-50%, -50%) scale(300); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orbit-track, .orbit-upright { animation: none; }
   .orbit-bubble { transition: none; }
   .orbit-toggle { display: none; }
+  .orbit-tilt { transform: none; }
+  .page-ripple { display: none; }
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .hero-bg-layer, .hero-content-layer { transition: none; }
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import PageTransition from "@/components/PageTransition";
 
 export const metadata: Metadata = {
   title: "Edit_ByClem — Photography by Clement Akuamoh-Boateng",
@@ -29,9 +30,11 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col bg-[#0a0a0a] text-[#fafafa]">
-        <Nav />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <PageTransition>
+          <Nav />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </PageTransition>
       </body>
     </html>
   );
